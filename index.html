@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#0f0a35">
 <title>La subida · ARCA</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%238c1c29'/%3E%3Cpath d='M5 12 16 5l11 7ZM8 15h3v9H8zM14.5 15h3v9h-3zM21 15h3v9h-3zM6 26h20v2H6z' fill='%23fbf5ea'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/gelasio-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -869,6 +871,8 @@ if (DEV) {
 history.scrollRestoration = 'manual';
 mostrar();
 vaciarPendientes();
+/* app instalable y sin señal: el script de almacenamiento solo se registra en la web publicada */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 })();
 </script>
 </body>
