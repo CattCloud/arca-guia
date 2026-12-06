@@ -362,6 +362,40 @@ const fechaDe = (i) => { const [a,m,d] = S.desde.split('-').map(Number); const f
   return `${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,'0')}-${String(f.getDate()).padStart(2,'0')}`; };
 const registro = (i) => memoria[fechaDe(i)];
 
+/* ───────── respaldo: cada cierre también viaja a una hoja de Google (Apps Script) ───────── */
+const RESPALDO = 'https://script.google.com/macros/s/AKfycbyBVXJ3y03ut8FIeQn_RIReW5UI9dHEnyNA8i2ftXYTMrYAGUien6o44qG1Q2TqWCWL/exec';
+const ENVIAR = !DEV || qs.has('enviar');   /* en modo prueba no se escribe en la hoja real, salvo con ?dev&enviar */
+const CLAVE_PEND = 'arca-guia:pendientes', CLAVE_MIGRA = 'arca-guia:respaldo-v1';
+let pendientes = [];
+try { pendientes = JSON.parse(localStorage.getItem(CLAVE_PEND)) || []; } catch {}
+const guardarPendientes = () => { try { localStorage.setItem(CLAVE_PEND, JSON.stringify(pendientes)); } catch {} };
+/* la primera vez, los cierres que ya había en este celular también se envían */
+try {
+  if (!localStorage.getItem(CLAVE_MIGRA)) {
+    pendientes = [...new Set([...pendientes, ...Object.keys(memoria)])]; guardarPendientes(); localStorage.setItem(CLAVE_MIGRA, '1');
+  }
+} catch {}
+function etiquetaCierre(fecha, reg) {
+  const libre = S.dias.some((d, i) => d.libre && fechaDe(i) === fecha);
+  return reg.e === 'si' ? (libre ? 'Caminé' : 'Aparecí') : (libre ? 'Descansé' : 'No entrené');
+}
+let enviando = false;
+async function vaciarPendientes() {
+  if (!ENVIAR || enviando || !pendientes.length) return;
+  enviando = true;
+  try {
+    for (const f of [...pendientes]) {
+      const reg = memoria[f];
+      if (reg) await fetch(RESPALDO, { method: 'POST', mode: 'no-cors', keepalive: true,
+        body: new URLSearchParams({ fecha: f, como: etiquetaCierre(f, reg), texto: reg.t }) });
+      pendientes = pendientes.filter(x => x !== f); guardarPendientes();
+    }
+  } catch { /* sin red: queda pendiente y se reintenta al abrir la guía o al volver la red */ }
+  enviando = false;
+}
+const enviarCierre = (fecha) => { if (!pendientes.includes(fecha)) pendientes.push(fecha); guardarPendientes(); vaciarPendientes(); };
+addEventListener('online', vaciarPendientes);
+
 /* ───────── dónde estás ───────── */
 let simulado = DEV && qs.has('hoy') ? Math.min(6, Math.max(0, Number(qs.get('hoy')) || 0)) : null;
 function calendario() {
@@ -802,7 +836,7 @@ templo.addEventListener('submit', (ev) => {
   if (texto.length < 2) { form.texto.setAttribute('aria-invalid', 'true'); $('#error').hidden = false; form.texto.focus(); return; }
   const antes = estado(), nuevo = !registro(i), eleccion = form.como.value;
   memoria[fechaDe(i)] = { e: eleccion, t: texto, cuando: new Date().toISOString() };
-  guardar();
+  guardar(); enviarCierre(fechaDe(i));
   const ahora = estado();
   const [titulo, frase] = sinGuardar ? ['No se pudo guardar', 'Este navegador no deja guardar. Anótalo aparte.']
     : eleccion === 'si' ? ['Apareciste', 'CREZCO.'] : S.dias[i].libre ? ['Descansaste', 'También es parte de subir.'] : ['Gracias por contarlo', 'Mañana hay otra oportunidad.'];
@@ -834,6 +868,7 @@ if (DEV) {
 
 history.scrollRestoration = 'manual';
 mostrar();
+vaciarPendientes();
 })();
 </script>
 </body>
