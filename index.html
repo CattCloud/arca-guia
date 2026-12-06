@@ -145,7 +145,7 @@ html.escenas{scroll-snap-type:y mandatory;overscroll-behavior-y:none}
 /* metopas: una por paso, se pasan deslizando */
 .riel{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 .riel::-webkit-scrollbar{display:none}
-.metopa{flex:none;width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+.metopa{flex:none;width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:none;
   padding:14px 18px calc(22px + env(safe-area-inset-bottom))}
 .metopa::-webkit-scrollbar{display:none}
 .lugar{font:700 11.5px/1.3 var(--titulo);letter-spacing:.1em;color:var(--oro);text-align:center;text-transform:uppercase;text-wrap:balance}
