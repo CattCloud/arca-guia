@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0f0a35">
-<title>La subida · ARCA</title>
+<title>ARCA Gym</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%238c1c29'/%3E%3Cpath d='M5 12 16 5l11 7ZM8 15h3v9H8zM14.5 15h3v9h-3zM21 15h3v9h-3zM6 26h20v2H6z' fill='%23fbf5ea'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -259,7 +259,7 @@ blockquote{margin-top:14px;padding:12px 14px;background:#fffdf7;border:1px solid
 <noscript><p style="color:#fbf5ea;padding:24px">Esta guía necesita JavaScript para mostrar la rutina.</p></noscript>
 
 <div id="mapa" class="vista">
-  <h1 class="solo-lector">La subida: tu semana de entrenamiento</h1>
+  <h1 class="solo-lector">ARCA Gym: tu semana de entrenamiento</h1>
   <div id="ventana">
     <div id="cielo">
       <div id="fondo" aria-hidden="true">
@@ -773,9 +773,9 @@ function mostrar() {
     templo.classList.remove('entra'); void templo.offsetWidth; templo.classList.add('entra');
     scrollTo(0, 0);
     $('h1', templo).focus({ preventScroll: true });
-    document.title = `${S.dias[i].nombre} · La subida`;
+    document.title = `${S.dias[i].nombre} · ARCA Gym`;
   } else {
-    document.title = 'La subida · ARCA';
+    document.title = 'ARCA Gym';
     nichoGrande = null; templo.replaceChildren();   /* sin videos corriendo detrás del mapa */
     if (subidaPendiente) { const a = subidaPendiente; subidaPendiente = null; subir(a); return; }
     pintarMapa();

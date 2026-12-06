@@ -1,4 +1,4 @@
-/* La subida · ARCA: que la guía funcione sin señal.
+/* ARCA Gym: que la guía funcione sin señal.
    - Página y rutina (index.html, semana.js, manifest): primero la red, para que el lunes aparezca la rutina nueva;
      si no hay red en 4 segundos, la última copia guardada.
    - Fuentes, imágenes e íconos: primero la copia guardada.
