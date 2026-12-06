@@ -378,8 +378,9 @@ try {
   }
 } catch {}
 function etiquetaCierre(fecha, reg) {
-  const libre = S.dias.some((d, i) => d.libre && fechaDe(i) === fecha);
-  return reg.e === 'si' ? (libre ? 'Caminé' : 'Aparecí') : (libre ? 'Descansé' : 'No entrené');
+  const i = [0, 1, 2, 3, 4, 5, 6].find(k => fechaDe(k) === fecha), d = S.dias[i] || {};
+  if (d.opcional) return 'Algo ligero';
+  return reg.e === 'si' ? (d.libre ? 'Caminé' : 'Aparecí') : (d.libre ? 'Descansé' : 'No entrené');
 }
 let enviando = false;
 async function vaciarPendientes() {
@@ -480,10 +481,10 @@ function disponer(techo, posicion, hoy, enSemana) {
     p.style.top = (c.y - PLACA - 6) + 'px'; p.style.height = (c.h + PLACA + 6) + 'px';
     placa.style.bottom = (c.h + 6) + 'px';
     Object.assign(roca.style, { left: c.x + 'px', top: (PLACA + 6) + 'px', width: c.w + 'px', height: c.h + 'px' });
-    const marca = reg ? 'Cerrado' : esHoy ? 'Hoy' : '';
+    const marca = reg ? (d.opcional ? 'Anotado' : 'Cerrado') : esHoy ? 'Hoy' : '';
     placa.innerHTML = `<b>${esc(d.nombre)}</b><span class="datos"><span class="alt">${d.altura} m</span> · ${esc(d.corto)}</span>${marca ? `<span class="estado">${marca}</span>` : ''}`;
     p.classList.toggle('hoy', esHoy);
-    p.setAttribute('aria-label', `Templo del ${min(d.nombre)}, ${d.altura} metros. ${d.corto}.${esHoy ? ' Hoy.' : ''}${reg ? ' Cerrado.' : ''}`);
+    p.setAttribute('aria-label', `Templo del ${min(d.nombre)}, ${d.altura} metros. ${d.corto}.${esHoy ? ' Hoy.' : ''}${reg ? (d.opcional ? ' Anotado.' : ' Cerrado.') : ''}`);
   });
 
   /* camino punteado: entra por debajo de cada isla y sigue por encima de su placa */
@@ -624,47 +625,48 @@ function htmlMetopas(d, e) {
   return [calor, ...estaciones, trote];
 }
 
+const sinCierre = (d) => d.descanso && !d.opcional;   /* el domingo es descanso, pero deja anotar algo por si acaso */
 const nombrePasos = (d) => d.estaciones ? ['Calor', ...d.estaciones.map((_, n) => ROMANOS[n]), 'Trote'] : [d.unico.pestana];
 
 function htmlRegistro(i, e, editando) {
-  const d = S.dias[i], reg = registro(i), nombre = min(d.nombre), libre = !!d.libre;
+  const d = S.dias[i], reg = registro(i), nombre = min(d.nombre), libre = !!d.libre, opc = !!d.opcional;
   const opciones = libre ? ['Caminé', 'Descansé'] : i === e.hoy ? ['Hoy aparecí', 'Hoy no entrené'] : ['Ese día aparecí', 'No entrené'];
   if (reg && !editando) {
-    const frase = reg.e === 'si' ? (libre ? 'Saliste a caminar.' : 'Apareciste.') : (libre ? 'Descansaste. También vale.' : 'Ese día no entrenaste, y está bien.');
-    return `<div class="cierre"><h2 id="hoja-t" tabindex="-1">El ${nombre} quedó cerrado</h2><p>${frase}</p>${reg.t ? `<blockquote>${esc(reg.t)}</blockquote>` : ''}
+    const frase = opc ? 'Hiciste algo ligero. También cuenta.' : reg.e === 'si' ? (libre ? 'Saliste a caminar.' : 'Apareciste.') : (libre ? 'Descansaste. También vale.' : 'Ese día no entrenaste, y está bien.');
+    return `<div class="cierre"><h2 id="hoja-t" tabindex="-1">El ${nombre} quedó ${opc ? 'anotado' : 'cerrado'}</h2><p>${frase}</p>${reg.t ? `<blockquote>${esc(reg.t)}</blockquote>` : ''}
       <button type="button" class="boton secundario" data-accion="editar">Cambiar lo que escribí</button></div>`;
   }
   if (e.enSemana && i > e.hoy) return `<div class="cierre"><h2 id="hoja-t" tabindex="-1">El ${nombre} todavía no llega</h2><p class="ayuda">Puedes mirarlo con calma. Se cierra ese día.</p></div>`;
   const eleccion = reg ? reg.e : 'si';
   const boton = i === e.hoy && i < 6 && e.enSemana && !reg ? 'Cerrar el día y subir' : 'Guardar';
-  return `<div class="cierre"><h2 id="hoja-t" tabindex="-1">Cerrar el ${nombre}</h2>
+  return `<div class="cierre"><h2 id="hoja-t" tabindex="-1">${opc ? `El ${nombre}, por si acaso` : `Cerrar el ${nombre}`}</h2>
     <form novalidate>
-      <fieldset><legend class="solo-lector">Cómo fue</legend><div class="eleccion">
+      ${opc ? '<input type="hidden" name="como" value="si">' : `<fieldset><legend class="solo-lector">Cómo fue</legend><div class="eleccion">
         <label><input type="radio" name="como" value="si" ${eleccion === 'si' ? 'checked' : ''}>${opciones[0]}</label>
         <label><input type="radio" name="como" value="no" ${eleccion === 'no' ? 'checked' : ''}>${opciones[1]}</label>
-      </div></fieldset>
+      </div></fieldset>`}
       <label class="campo" for="texto"></label>
       <textarea id="texto" name="texto" maxlength="600" aria-describedby="error">${reg ? esc(reg.t) : ''}</textarea>
       <p class="error" id="error" role="alert" hidden>Escribe aunque sea una línea para cerrar el día.</p>
       <button type="submit" class="boton primario">${boton}</button>
     </form>
-    <p class="ayuda">${libre ? 'Las dos cosas cuentan.' : 'Si solo hiciste una parte, cuenta entero.'}</p></div>`;
+    <p class="ayuda">${opc ? 'Es opcional: el domingo no se cierra. Anota solo si hiciste algo.' : libre ? 'Las dos cosas cuentan.' : 'Si solo hiciste una parte, cuenta entero.'}</p></div>`;
 }
 
 function ajustarCampo() {
   const form = $('.hoja form', templo); if (!form) return;
   const d = S.dias[+templo.dataset.i], si = form.como.value === 'si';
   $('.campo', form).textContent = si || d.libre ? '¿Qué hiciste?' : '¿Qué pasó?';
-  form.texto.placeholder = d.libre ? (si ? 'Caminé 20 minutos por el parque' : 'Me quedé en casa a descansar')
+  form.texto.placeholder = d.opcional ? 'Caminé un rato, troté un poco…' : d.libre ? (si ? 'Caminé 20 minutos por el parque' : 'Me quedé en casa a descansar')
     : si ? 'Las tres estaciones, el trote lo corté' : 'Sin culpa. Con una línea basta.';
 }
 
 /* el contenido de la hoja se rehace solo; la rutina y los videos no se tocan */
 function pintarHoja(i, editando) {
-  if (S.dias[i].descanso) return;
+  if (sinCierre(S.dias[i])) return;
   $('.hoja .contenido', templo).innerHTML = htmlRegistro(i, estado(), editando);
   const medallon = $('#ir-cierre', templo);
-  medallon.setAttribute('aria-label', registro(i) ? 'Ver cómo cerraste el día' : 'Cerrar el día');
+  medallon.setAttribute('aria-label', S.dias[i].opcional ? (registro(i) ? 'Ver lo que anotaste' : 'Anotar el día') : registro(i) ? 'Ver cómo cerraste el día' : 'Cerrar el día');
   ajustarCampo();
 }
 
@@ -677,7 +679,7 @@ function pintarTemplo(i) {
       <div class="fila">
         <button type="button" class="salir" id="volver" aria-label="Volver a la subida">${I_ATRAS}</button>
         <div class="titulo"><span class="emb">${EMBLEMAS[d.casa]()}</span><h1 tabindex="-1">${esc(d.nombre)}</h1></div>
-        ${d.descanso ? '<span></span>' : `<button type="button" class="salir ir-cierre" id="ir-cierre" aria-expanded="false" aria-controls="hoja">${LAUREL}</button>`}
+        ${sinCierre(d) ? '<span></span>' : `<button type="button" class="salir ir-cierre" id="ir-cierre" aria-expanded="false" aria-controls="hoja">${LAUREL}</button>`}
       </div>
       <div class="greca" aria-hidden="true"></div>
       <nav class="pasos${pasos.length === 1 ? ' uno' : ''}" role="tablist" aria-label="Pasos del día">
@@ -686,7 +688,7 @@ function pintarTemplo(i) {
     </header>
     <div class="riel">${htmlMetopas(d, e).join('')}</div>
     <div class="grande" role="dialog" aria-modal="true" aria-label="Video en pantalla completa" hidden></div>
-    ${d.descanso ? '' : `<section class="hoja" id="hoja" aria-labelledby="hoja-t" inert>
+    ${sinCierre(d) ? '' : `<section class="hoja" id="hoja" aria-labelledby="hoja-t" inert>
       <span class="asa" aria-hidden="true"></span><button type="button" class="x" data-accion="cerrar-hoja" aria-label="Volver a la rutina">${I_X}</button>
       <div class="contenido"></div></section>`}`;
   pintarHoja(i);
@@ -841,7 +843,7 @@ templo.addEventListener('submit', (ev) => {
   guardar(); enviarCierre(fechaDe(i));
   const ahora = estado();
   const [titulo, frase] = sinGuardar ? ['No se pudo guardar', 'Este navegador no deja guardar. Anótalo aparte.']
-    : eleccion === 'si' ? ['Apareciste', 'CREZCO.'] : S.dias[i].libre ? ['Descansaste', 'También es parte de subir.'] : ['Gracias por contarlo', 'Mañana hay otra oportunidad.'];
+    : S.dias[i].opcional ? ['Anotado', 'CREZCO.'] : eleccion === 'si' ? ['Apareciste', 'CREZCO.'] : S.dias[i].libre ? ['Descansaste', 'También es parte de subir.'] : ['Gracias por contarlo', 'Mañana hay otra oportunidad.'];
   avisar(titulo, frase);
   if (nuevo && ahora.posicion !== antes.posicion) { subidaPendiente = antes; scrollMapa = null; salir(); }
   else pintarHoja(i);

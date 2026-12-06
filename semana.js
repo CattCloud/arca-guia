@@ -196,8 +196,8 @@ window.SEMANA = {
     {
       id: 'domingo', nombre: 'Domingo', altura: 2918, casa: 'columna',
       zonas: 'Descanso', corto: 'Descanso',
-      descanso: true,
-      unico: { pestana: 'Descanso', antes: 'Cumbre', grande: 'Descanso', nota: 'Aquí no hay prueba. Reanudas el lunes, desde abajo.' }
+      descanso: true, opcional: true,
+      unico: { pestana: 'Descanso', antes: 'Cumbre', grande: 'Descanso', nota: 'Aquí no hay prueba. Si te sale algo ligero, anótalo con el laurel. Reanudas el lunes, desde abajo.' }
     }
   ]
 };
