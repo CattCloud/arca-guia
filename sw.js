@@ -41,7 +41,8 @@ async function redPrimero(req) {
   const clave = req.mode === 'navigate' ? self.registration.scope : req.url;   /* ?dev, ?v= y #hash comparten la misma copia */
   try {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000);
-    const r = await fetch(req, { signal: ctl.signal }); clearTimeout(t);
+    /* cache: 'no-cache' = preguntar a la red si hay algo nuevo en cada apertura (GitHub Pages guarda 10 minutos); si no cambió, la respuesta es mínima */
+    const r = await fetch(req, { signal: ctl.signal, cache: 'no-cache' }); clearTimeout(t);
     if (r.ok) c.put(clave, r.clone());
     return r;
   } catch {
