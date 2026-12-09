@@ -646,7 +646,7 @@ function htmlRegistro(i, e, editando) {
         <label><input type="radio" name="como" value="no" ${eleccion === 'no' ? 'checked' : ''}>${opciones[1]}</label>
       </div></fieldset>`}
       <label class="campo" for="texto"></label>
-      <textarea id="texto" name="texto" maxlength="600" aria-describedby="error">${reg ? esc(reg.t) : ''}</textarea>
+      <textarea id="texto" name="texto" maxlength="5000" aria-describedby="error">${reg ? esc(reg.t) : ''}</textarea>
       <p class="error" id="error" role="alert" hidden>Escribe aunque sea una línea para cerrar el día.</p>
       <button type="submit" class="boton primario">${boton}</button>
     </form>
